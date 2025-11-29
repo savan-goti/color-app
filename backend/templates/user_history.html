@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}User History - {{ user['username'] }}{% endblock %}
+
+{% block content %}
+<div class="header-actions">
+    <h1>History for {{ user['username'] }}</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary" style="background-color: #6c757d; color: white;">Back to
+        Users</a>
+</div>
+
+<div class="card">
+    {% if bets %}
+    <table>
+        <thead>
+            <tr>
+                <th>Period ID</th>
+                <th>Bet Choice</th>
+                <th>Amount</th>
+                <th>Result</th>
+                <th>Win Amount</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bet in bets %}
+            <tr>
+                <td>{{ bet['period_id'] }}</td>
+                <td>
+                    <span class="badge"
+                        style="background-color: {% if bet['bet_choice'] == 'Red' %}#e74c3c{% elif bet['bet_choice'] == 'Green' %}#2ecc71{% elif bet['bet_choice'] == 'Violet' %}#9b59b6{% else %}#95a5a6{% endif %}; color: white; padding: 4px 8px; border-radius: 4px;">
+                        {{ bet['bet_choice'] }}
+                    </span>
+                </td>
+                <td>${{ bet['bet_amount'] }}</td>
+                <td>
+                    {% if bet['is_win'] %}
+                    <span style="color: #2ecc71; font-weight: bold;">WIN</span>
+                    {% else %}
+                    <span style="color: #e74c3c; font-weight: bold;">LOSS</span>
+                    {% endif %}
+                </td>
+                <td>${{ bet['win_amount'] }}</td>
+                <td>{{ bet['timestamp'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 20px; color: #888;">No history found for this user.</p>
+    {% endif %}
+</div>
+{% endblock %}

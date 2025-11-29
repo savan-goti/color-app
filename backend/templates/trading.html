@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}Colors Trading - Dashboard{% endblock %}
+
+{% block content %}
+<div class="header-actions">
+    <h1>Colors Trading Dashboard</h1>
+    <div id="connection-status" class="badge"
+        style="background-color: #e74c3c; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem;">
+        Disconnected</div>
+</div>
+
+<!-- Top Betting Bar - User's Current Bets -->
+<div class="betting-bar"
+    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 2rem;">
+    <div class="bet-box"
+        style="border: 2px solid #e74c3c; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(231, 76, 60, 0.15) 0%, rgba(231, 76, 60, 0.05) 100%); border-radius: 8px; transition: all 0.3s ease;">
+        <span style="color: #e74c3c; font-weight: 600; font-size: 0.95rem;">Red</span>
+        <span id="bet-red" style="color: #e74c3c; font-weight: bold; font-size: 1.1rem;">₹0</span>
+    </div>
+    <div class="bet-box"
+        style="border: 2px solid #9b59b6; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(155, 89, 182, 0.15) 0%, rgba(155, 89, 182, 0.05) 100%); border-radius: 8px; transition: all 0.3s ease;">
+        <span style="color: #9b59b6; font-weight: 600; font-size: 0.95rem;">Violet</span>
+        <span id="bet-violet" style="color: #9b59b6; font-weight: bold; font-size: 1.1rem;">₹0</span>
+    </div>
+    <div class="bet-box"
+        style="border: 2px solid #2ecc71; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(46, 204, 113, 0.15) 0%, rgba(46, 204, 113, 0.05) 100%); border-radius: 8px; transition: all 0.3s ease;">
+        <span style="color: #2ecc71; font-weight: 600; font-size: 0.95rem;">Green</span>
+        <span id="bet-green" style="color: #2ecc71; font-weight: bold; font-size: 1.1rem;">₹0</span>
+    </div>
+</div>
+
+<div class="dashboard-grid"
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+    <!-- Game State Card -->
+    <div class="card">
+        <h2>Current Round</h2>
+        <div style="text-align: center; padding: 1rem;">
+            <div style="font-size: 1.2rem; color: #888; margin-bottom: 0.5rem;">Period ID</div>
+            <div id="period-id"
+                style="font-size: 2rem; font-weight: bold; color: var(--text-color); margin-bottom: 2rem;">Loading...
+            </div>
+
+            <div style="font-size: 1.2rem; color: #888; margin-bottom: 0.5rem;">Time Left</div>
+            <div id="timer" style="font-size: 4rem; font-weight: bold; color: var(--accent-color);">--</div>
+
+            <!-- Next Color Box -->
+            <div style="margin-top: 2rem; margin-bottom: 1rem;">
+                <div style="font-size: 1rem; color: #888; margin-bottom: 0.5rem;">Next Upcoming Color</div>
+                <div id="next-color-box"
+                    style="border: 2px solid #888; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: bold; background-color: rgba(136, 136, 136, 0.05); border-radius: 8px; transition: all 0.3s ease;">
+                    Loading...
+                </div>
+            </div>
+
+            <!-- Last Color Box -->
+            <div id="last-color-box"
+                style="border: 2px solid #e74c3c; padding: 1.5rem; margin-top: 1rem; text-align: center; color: #e74c3c; font-size: 1.2rem; font-weight: bold; background-color: rgba(231, 76, 60, 0.05);">
+                show the last color name
+            </div>
+        </div>
+    </div>
+
+    <!-- Game History Card -->
+    <div class="card">
+        <h2>Recent History</h2>
+        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+            <table id="history-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Winner</th>
+                        <th>Color</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Loading history...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const periodEl = document.getElementById('period-id');
+    const timerEl = document.getElementById('timer');
+    const historyBody = document.getElementById('history-body');
+    const statusEl = document.getElementById('connection-status');
+    const lastColorBox = document.getElementById('last-color-box');
+    const nextColorBox = document.getElementById('next-color-box');
+
+    // Betting amount elements
+    const betRedEl = document.getElementById('bet-red');
+    const betVioletEl = document.getElementById('bet-violet');
+    const betGreenEl = document.getElementById('bet-green');
+
+    let lastPeriodId = null;
+
+    // Get username from template or use default
+    const currentUsername = '{{ username }}' || 'demo_user';
+
+    function updateStatus(connected) {
+        if (connected) {
+            statusEl.textContent = 'Live';
+            statusEl.style.backgroundColor = '#2ecc71';
+        } else {
+            statusEl.textContent = 'Disconnected';
+            statusEl.style.backgroundColor = '#e74c3c';
+        }
+    }
+
+    function updateNextColor(color) {
+        if (color) {
+            nextColorBox.textContent = color;
+
+            // Update color based on next color
+            if (color === 'RED') {
+                nextColorBox.style.color = '#e74c3c';
+                nextColorBox.style.borderColor = '#e74c3c';
+                nextColorBox.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+            } else if (color === 'GREEN') {
+                nextColorBox.style.color = '#2ecc71';
+                nextColorBox.style.borderColor = '#2ecc71';
+                nextColorBox.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+            } else if (color === 'VIOLET') {
+                nextColorBox.style.color = '#9b59b6';
+                nextColorBox.style.borderColor = '#9b59b6';
+                nextColorBox.style.backgroundColor = 'rgba(155, 89, 182, 0.1)';
+            }
+        } else {
+            nextColorBox.textContent = 'Loading...';
+            nextColorBox.style.color = '#888';
+            nextColorBox.style.borderColor = '#888';
+            nextColorBox.style.backgroundColor = 'rgba(136, 136, 136, 0.05)';
+        }
+    }
+
+    async function fetchUserBets() {
+        try {
+            const response = await fetch(`/api/user_bets/${currentUsername}`);
+            if (response.ok) {
+                const bets = await response.json();
+
+                // Update betting amounts with currency symbol
+                betRedEl.textContent = bets.RED > 0 ? `₹${bets.RED}` : '₹0';
+                betVioletEl.textContent = bets.VIOLET > 0 ? `₹${bets.VIOLET}` : '₹0';
+                betGreenEl.textContent = bets.GREEN > 0 ? `₹${bets.GREEN}` : '₹0';
+            }
+        } catch (error) {
+            console.error('Error fetching user bets:', error);
+        }
+    }
+
+    async function fetchGameState() {
+        try {
+            const response = await fetch('/api/state');
+            if (response.ok) {
+                const data = await response.json();
+                periodEl.textContent = data.period_id;
+
+                // Format timer
+                const timeLeft = Math.max(0, Math.floor(data.time_left));
+                timerEl.textContent = timeLeft + 's';
+
+                // Color change for urgency
+                if (timeLeft <= 5) {
+                    timerEl.style.color = '#e74c3c'; // Red
+                } else {
+                    timerEl.style.color = '#e94560'; // Accent
+                }
+
+                // Update next color
+                updateNextColor(data.next_color);
+
+                // Check if period changed to refresh history and bets
+                if (lastPeriodId && lastPeriodId !== data.period_id) {
+                    fetchHistory();
+                    fetchUserBets(); // Refresh bets when new period starts
+                }
+                lastPeriodId = data.period_id;
+                updateStatus(true);
+            } else {
+                updateStatus(false);
+            }
+        } catch (error) {
+            console.error('Error fetching state:', error);
+            updateStatus(false);
+        }
+    }
+
+    async function fetchHistory() {
+        try {
+            const response = await fetch('/api/history');
+            if (response.ok) {
+                const history = await response.json();
+                renderHistory(history);
+                updateLastColor(history);
+            }
+        } catch (error) {
+            console.error('Error fetching history:', error);
+        }
+    }
+
+    function updateLastColor(history) {
+        if (history && history.length > 0) {
+            const lastItem = history[0];
+            lastColorBox.textContent = lastItem.color;
+
+            // Update color based on result
+            if (lastItem.color === 'RED') {
+                lastColorBox.style.color = '#e74c3c';
+                lastColorBox.style.borderColor = '#e74c3c';
+                lastColorBox.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+            } else if (lastItem.color === 'GREEN') {
+                lastColorBox.style.color = '#2ecc71';
+                lastColorBox.style.borderColor = '#2ecc71';
+                lastColorBox.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+            } else if (lastItem.color === 'VIOLET') {
+                lastColorBox.style.color = '#9b59b6';
+                lastColorBox.style.borderColor = '#9b59b6';
+                lastColorBox.style.backgroundColor = 'rgba(155, 89, 182, 0.1)';
+            }
+        } else {
+            lastColorBox.textContent = 'No history yet';
+            lastColorBox.style.color = '#888';
+            lastColorBox.style.borderColor = '#888';
+            lastColorBox.style.backgroundColor = 'rgba(136, 136, 136, 0.05)';
+        }
+    }
+
+    function renderHistory(history) {
+        if (history.length === 0) {
+            historyBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No history available</td></tr>';
+            return;
+        }
+
+        historyBody.innerHTML = history.map(item => {
+            let colorBadge = '';
+            if (item.color === 'RED') {
+                colorBadge = '<span style="background-color: #e74c3c; color: white; padding: 4px 8px; border-radius: 4px;">Red</span>';
+            } else if (item.color === 'GREEN') {
+                colorBadge = '<span style="background-color: #2ecc71; color: white; padding: 4px 8px; border-radius: 4px;">Green</span>';
+            } else if (item.color === 'VIOLET') {
+                colorBadge = '<span style="background-color: #9b59b6; color: white; padding: 4px 8px; border-radius: 4px;">Violet</span>';
+            }
+
+            // Format timestamp (simple time)
+            const date = new Date(item.timestamp);
+            const timeStr = date.toLocaleTimeString();
+
+            return `
+                <tr>
+                    <td>${item.period_id}</td>
+                    <td>${item.outcome}</td>
+                    <td>${colorBadge}</td>
+                    <td>${timeStr}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Initial load
+    fetchGameState();
+    fetchHistory();
+    fetchUserBets();
+
+    // Poll every second
+    setInterval(fetchGameState, 1000);
+    // Poll history less frequently, but we also trigger it on period change
+    setInterval(fetchHistory, 10000);
+    // Poll user bets every 3 seconds to show real-time updates
+    setInterval(fetchUserBets, 3000);
+</script>
+{% endblock %}

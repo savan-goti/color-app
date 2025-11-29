@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - Colors Trading{% endblock %}
+
+{% block content %}
+<div class="header-actions">
+    <h1>Game Settings</h1>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h2>Configure Game Parameters</h2>
+
+    <form method="POST" action="{{ url_for('settings') }}" style="margin-top: 2rem;">
+        <!-- Round Duration -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="round_duration"
+                style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-color);">
+                Round Duration (seconds)
+            </label>
+            <input type="number" id="round_duration" name="round_duration" value="{{ settings.round_duration }}"
+                min="10" max="300" required
+                style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+            <small style="color: #888; display: block; margin-top: 0.25rem;">Time for each betting round (10-300
+                seconds)</small>
+        </div>
+
+        <!-- Color Probabilities -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: var(--text-color);">Color Probabilities (%)</h3>
+            <p style="color: #888; margin-bottom: 1rem; font-size: 0.9rem;">Total must equal 100%</p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                <div>
+                    <label for="red_probability"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #e74c3c;">
+                        Red
+                    </label>
+                    <input type="number" id="red_probability" name="red_probability"
+                        value="{{ settings.red_probability }}" min="0" max="100" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #e74c3c; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+
+                <div>
+                    <label for="green_probability"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #2ecc71;">
+                        Green
+                    </label>
+                    <input type="number" id="green_probability" name="green_probability"
+                        value="{{ settings.green_probability }}" min="0" max="100" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #2ecc71; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+
+                <div>
+                    <label for="violet_probability"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #9b59b6;">
+                        Violet
+                    </label>
+                    <input type="number" id="violet_probability" name="violet_probability"
+                        value="{{ settings.violet_probability }}" min="0" max="100" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #9b59b6; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+            </div>
+            <div id="probability-error" style="color: #e74c3c; margin-top: 0.5rem; font-weight: 600; display: none;">
+                Total probability must equal 100%
+            </div>
+        </div>
+
+        <!-- Payout Multipliers -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: var(--text-color);">Payout Multipliers</h3>
+            <p style="color: #888; margin-bottom: 1rem; font-size: 0.9rem;">Winning bet amount will be multiplied by
+                these values</p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                <div>
+                    <label for="red_multiplier"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #e74c3c;">
+                        Red Multiplier
+                    </label>
+                    <input type="number" id="red_multiplier" name="red_multiplier" value="{{ settings.red_multiplier }}"
+                        min="1" max="10" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #e74c3c; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+
+                <div>
+                    <label for="green_multiplier"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #2ecc71;">
+                        Green Multiplier
+                    </label>
+                    <input type="number" id="green_multiplier" name="green_multiplier"
+                        value="{{ settings.green_multiplier }}" min="1" max="10" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #2ecc71; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+
+                <div>
+                    <label for="violet_multiplier"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #9b59b6;">
+                        Violet Multiplier
+                    </label>
+                    <input type="number" id="violet_multiplier" name="violet_multiplier"
+                        value="{{ settings.violet_multiplier }}" min="1" max="10" step="0.1" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #9b59b6; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Minimum and Maximum Bet -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: var(--text-color);">Betting Limits</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div>
+                    <label for="min_bet"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-color);">
+                        Minimum Bet (₹)
+                    </label>
+                    <input type="number" id="min_bet" name="min_bet" value="{{ settings.min_bet }}" min="1" max="10000"
+                        required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+
+                <div>
+                    <label for="max_bet"
+                        style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-color);">
+                        Maximum Bet (₹)
+                    </label>
+                    <input type="number" id="max_bet" name="max_bet" value="{{ settings.max_bet }}" min="1"
+                        max="1000000" required
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; background-color: var(--card-bg); color: var(--text-color);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Status -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: var(--text-color);">Game Status</h3>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="game_active" name="game_active" {% if settings.game_active %}checked{%
+                        endif %} style="width: 20px; height: 20px; margin-right: 0.5rem; cursor: pointer;">
+                    <span style="font-weight: 600; color: var(--text-color);">Game Active</span>
+                </label>
+                <small style="color: #888;">Uncheck to pause the game</small>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit"
+                style="flex: 1; padding: 1rem; background: linear-gradient(135deg, #e94560 0%, #d63447 100%); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                Save Settings
+            </button>
+            <button type="button" onclick="resetToDefaults()"
+                style="padding: 1rem 2rem; background: #6c757d; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                Reset to Defaults
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Validate probability total
+    const redProb = document.getElementById('red_probability');
+    const greenProb = document.getElementById('green_probability');
+    const violetProb = document.getElementById('violet_probability');
+    const errorDiv = document.getElementById('probability-error');
+    const form = document.querySelector('form');
+
+    function validateProbabilities() {
+        const total = parseFloat(redProb.value || 0) +
+            parseFloat(greenProb.value || 0) +
+            parseFloat(violetProb.value || 0);
+
+        if (Math.abs(total - 100) > 0.01) {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = `Total probability: ${total.toFixed(1)}% (must be 100%)`;
+            return false;
+        } else {
+            errorDiv.style.display = 'none';
+            return true;
+        }
+    }
+
+    [redProb, greenProb, violetProb].forEach(input => {
+        input.addEventListener('input', validateProbabilities);
+    });
+
+    form.addEventListener('submit', function (e) {
+        if (!validateProbabilities()) {
+            e.preventDefault();
+            alert('Please ensure probabilities total 100%');
+        }
+    });
+
+    function resetToDefaults() {
+        if (confirm('Reset all settings to default values?')) {
+            document.getElementById('round_duration').value = 30;
+            document.getElementById('red_probability').value = 45;
+            document.getElementById('green_probability').value = 45;
+            document.getElementById('violet_probability').value = 10;
+            document.getElementById('red_multiplier').value = 2;
+            document.getElementById('green_multiplier').value = 2;
+            document.getElementById('violet_multiplier').value = 4.5;
+            document.getElementById('min_bet').value = 10;
+            document.getElementById('max_bet').value = 10000;
+            document.getElementById('game_active').checked = true;
+            validateProbabilities();
+        }
+    }
+
+    // Initial validation
+    validateProbabilities();
+</script>
+{% endblock %}
